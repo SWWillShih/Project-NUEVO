@@ -1,0 +1,137 @@
+\documentclass{ol-softwaremanual}
+
+% Packages used in this example
+\usepackage{graphicx}  % for including images
+\usepackage{microtype} % for typographical enhancements
+\usepackage{amsmath}   % for equations and mathematics
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{hyperref}  % for hyperlinks
+\usepackage[a4paper,top=4.2cm,bottom=4.2cm,left=3.5cm,right=3.5cm]{geometry}
+
+% Additional packages for lab content
+\usepackage{enumitem}
+\lstset{
+  language=C++,
+  basicstyle=\small\ttfamily,
+  keywordstyle=\color{blue!65!black}\bfseries,
+  commentstyle=\color{green!40!black},
+  backgroundcolor=\color{gray!10},
+  columns=fullflexible, keepspaces=true, showstringspaces=false,
+  breaklines=true, xleftmargin=-1cm, xrightmargin=-1cm,
+  frame=single, framerule=0pt, framesep=4pt
+}
+% Give LaTeX extra inter-word stretch to avoid overfull boxes from long \texttt paths
+\setlength{\emergencystretch}{2em}
+
+\newcommand{\onlaptop}{\,\colorbox{green!25}{\footnotesize\sffamily\bfseries Laptop}}
+\newcommand{\onmega}{\,\colorbox{blue!20}{\footnotesize\sffamily\bfseries Arduino Mega}}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\topic}[1]{\subsubsection*{#1}}
+\newcommand{\answer}{\par\noindent\hrulefill\par}
+\renewcommand{\arraystretch}{1.4}
+% Machine-context callout used at the start of each Task subsection
+%   #1 = machine label text,  #2 = brief description
+\newcommand{\machinebox}[2]{%
+  \par\noindent
+  \colorbox{gray!12}{\parbox{\dimexpr\linewidth-2\fboxsep}{%
+    \small\sffamily\textbf{Where to run:} #1 \quad\textbar\quad #2}}%
+  \par\smallskip}
+
+% Custom macros used in this example document
+\newcommand{\doclink}[2]{\href{#1}{#2}}
+\newcommand{\cs}[1]{\texttt{\textbackslash #1}}
+
+% Match original template cover spacing:
+%   ~30% whitespace, logo, large gap, title+version, vfill, author+date
+\makeatletter
+\renewcommand\maketitle{%
+  \begin{titlepage}
+  \centering
+  \vspace*{0.18\textheight}
+  \@logocmd\par
+  \vspace{0.10\textheight}
+  {\huge\bfseries\@title\par}
+  \bigskip
+  {\Large\@ver\par}
+  \vfill
+  {\Large\@author\par}
+  \@date
+  \vspace{0.06\textheight}
+  \end{titlepage}
+}
+\makeatother
+
+\title{Lab 1: Arduino and Hardware Introduction}
+\version{0.1.0}
+\author{162 TAs and Maclab members}
+\softwarelogo{\includegraphics[width=8cm]{figures/capstone}}
+\begin{document}
+\hypersetup{pageanchor=false}
+\maketitle
+\hypersetup{pageanchor=true}
+\centerline{\textbf{Warning!}}
+\begin{itemize}
+\item Keep food and drinks outside the lab. Wash your hands after handling electronics.
+\item Disconnect power before changing wiring. Check connector orientation with a TA if unsure. Never connect a motor directly to a Mega pin.
+\item Use an approved stand with the wheels free to rotate. Never drive the robot on a tabletop. Keep hair, hands and cables clear of the drivetrain.
+\item Leave motor power disconnected for Tasks 1--4. The PWM sketch starts automatically and can restart after a reset. Locate the motor supply disconnect before Task 5.
+\end{itemize}
+\pagebreak
+\tableofcontents
+\newpage
+\section{System Architecture}
+How can you tell whether a wheel actually turned after you sent a motor command?
+Trace two paths on the robot. The Mega sends logic signals to a driver that switches motor power. A shaft encoder returns pulses to the Mega. A command tells you what the controller requested. The pulses tell you what moved.
+
+\topic{Find the hardware before connecting power}
+Locate the Mega, USB connector, NUEVO carrier board, motor driver, M1 motor and encoder connector. Point out the motor supply disconnect to your partner. Trace the following signals using \code{pins.h} in \code{firmware/arduino/src}. D denotes a digital pin and A denotes an analog channel here.
+
+\begingroup\small\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll@{}}
+\hline
+\textbf{Device} & \textbf{Mega pins} & \textbf{Signal at the Mega}\\\hline
+Button 1 / red LED & D38 / D5 & Switch input / indicator output\\
+Voltage sensing & A0, A1, A2 & Battery, 5 V and servo rail inputs\\
+M1 driver & D6, D8, D43 & Enable (PWM), IN1, IN2 outputs\\
+M1 encoder & D2, D3 & A and B pulse inputs\\
+M2 encoder & D18, D19 & A and B pulse inputs\\\hline
+\end{tabular}\endgroup
+
+\section{Arduino Introduction}
+\subsection{The Mega and the carrier board}
+The ATmega2560 microcontroller runs the sketch stored on the Mega. The NUEVO carrier board connects its pins to switches, indicators, sensors and motor drivers. USB lets you upload a program and exchange text with the running sketch. The driver draws motor current from a separate power path.
+
+\subsection{From a physical signal to a measurement}
+A button has two logical states. A voltage sensor produces a range of values that the analog-to-digital converter samples. An encoder also uses digital levels, but the order and timing of transitions carry information about motion. For each test, identify what the Mega measures directly and which mechanical quantity you infer.
+
+\section{Arduino Safety and Usage}
+Each test replaces the running program. Keep the motor supply off while changing sketches. A successful upload confirms that the program transferred to the Mega. Use the Serial Monitor and a physical observation to check the hardware separately.
+
+\newpage
+\section{Lab Activities}
+\subsection{Task 1: Configure the Arduino Mega}
+\machinebox{\onlaptop}{Arduino IDE and USB connection}
+Use a computer with Arduino IDE, a USB data cable and the assembled robot. Secure the chassis with wheels clear of the bench. Keep motor power disconnected through the hand rotation test. Use only the existing board wiring. Never connect a motor directly to a Mega pin.
+
+\begin{enumerate}
+\item Select \textbf{Arduino AVR Boards} and \textbf{Arduino Mega or Mega 2560}, processor ATmega2560. Select the Mega's USB port.
+\item Under \code{Project-NUEVO/firmware/tests}, start with \code{test_user_io} and open its folder and its matching \code{.ino}. Click \textbf{Verify}, then \textbf{Upload}. Each upload replaces the previous program. Open Serial Monitor at \textbf{115200 baud} with \textbf{Newline}.
+\item Find \code{setup()} and \code{loop()} in each sketch. The first runs once after reset. The second repeats. Predict what will happen if the board resets mid-test.
+\end{enumerate}
+\textbf{Windows setup.} If \code{src} opens as a text file, create a separate folder named after the sketch, copy only its \code{.ino} there, then copy the entire \code{firmware/arduino/src} directory beside it. Verify that \code{src/pins.h} exists. Repeat for each test. Leave the original checkout intact.
+\newpage
+\input{signals}
+\newpage
+\input{motion}
+\newpage
+\section{Lab Deliverables}
+Submit one report per team with the following evidence.
+\begin{enumerate}
+\item Draw the M1 command, power and feedback paths. Label the Mega pins and distinguish the power supply from the logic signals.
+\item Include the button observations and one raw ADC reading with the voltage calculation. Explain how you could check the result independently.
+\item Report counts per wheel turn for M1 and M2. Compare the predicted and measured quarter-turn counts and discuss the return error.
+\item Include the motor state table. Explain whether the measured direction agreed with your hand test and why duty cycle alone cannot determine speed. If you completed only the code trace, label the entries as predictions.
+\end{enumerate}
+\end{document}
+
+

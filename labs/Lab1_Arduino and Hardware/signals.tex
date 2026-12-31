@@ -1,0 +1,42 @@
+
+\subsection{Task 2: Read a Button and Control an LED}
+\machinebox{\onlaptop\ \onmega}{Serial Monitor and front panel}
+Upload \code{test_user_io}. Wait for the startup light sequence to finish. Send \code{h} for help. Send \code{r0} to establish a known initial condition.
+
+The Mega's internal pull-up holds D38 high when the switch is open. Pressing BTN1 connects the input to ground. The driver interprets a low reading as a press. In \code{loop()}, find the calls below and trace where the program decides to toggle the red LED.
+\begin{lstlisting}
+UserIO::readButtons();
+UserIO::update();
+\end{lstlisting}
+Press BTN1, hold for two seconds, release, then press again. Compare the Serial Monitor messages with the LED. Why would toggling on every pass through the loop while the button is down give unreliable results?
+
+\begingroup\small\setlength{\tabcolsep}{2pt}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llll@{}}
+\hline
+\textbf{Event} & \textbf{D38 level} & \textbf{Red LED state} & \textbf{Serial observation}\\\hline
+First press and hold & & &\\
+Release & & &\\
+Second press & & &\\\hline
+\end{tabular*}\endgroup
+
+Send \code{rb}, then \code{r0}. If the LED blinks on command but pressing BTN1 produces no message, which input connection would you check first?
+\answer
+\newpage
+\subsection{Task 3: Measure the Supply Voltage}
+\machinebox{\onlaptop\ \onmega}{Serial Monitor and voltage sensing}
+Upload \code{test_voltage}. Send \code{r} for raw analog-to-digital converter (ADC) readings. Locate this line in \code{printRawADC()}.
+\begin{lstlisting}
+int raw5V = analogRead(PIN_V5_SENSE);
+\end{lstlisting}
+The board's resistor divider halves the 5 V rail voltage before it reaches A1. The 10-bit ADC returns an integer from 0 to 1023. Using the nominal reference and divider ratio in \code{config.h}, estimate the original rail voltage.
+\[
+ V_{\rm A1}\approx 5.0\,{\rm V}\frac{N}{1023}
+ \qquad V_{\rm rail}\approx 2.0\, V_{\rm A1}.
+\]
+For example, $N=512$ gives about 2.50 V at A1 and 5.00 V at the rail. Record your own reading and compare with the sketch's periodic output.
+
+$N=$ \rule{0.8in}{0.4pt}\quad $V_{\rm A1}=$ \rule{0.8in}{0.4pt} V\quad $V_{\rm rail}=$ \rule{0.8in}{0.4pt} V\quad Displayed \rule{0.7in}{0.4pt} V
+
+Both estimates use the same sensor. What independent instrument could you use to check the actual rail voltage?
+\answer
+
+

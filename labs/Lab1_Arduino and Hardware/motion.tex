@@ -1,0 +1,72 @@
+\subsection{Task 4: Measure Wheel Motion with an Encoder}
+\machinebox{\onmega}{Turn each wheel by hand with motor power off.}
+\textbf{Keep motor power disconnected.} Upload \code{test_encoder}. Check that the encoder electronics have power and the sketch reports four channels. If a shaft resists hand rotation, stop and ask the instructor to check the mechanism.
+
+\topic{How two digital inputs reveal direction}
+An incremental encoder produces two pulse trains offset by a quarter cycle. For one direction the pair $(A,B)$ may follow the sequence below. Reversing the shaft reverses the order. Which channel changes first in each direction?
+\[
+ 00\ \longrightarrow\ 10\ \longrightarrow\ 11\ \longrightarrow\ 01\ \longrightarrow\ 00
+\]
+The sketch attaches interrupts so the processor can count transitions between printouts. The \code{delay(200)} near the end of the loop spaces reports about 0.2 s apart. The bracketed time is an edge timestamp in microseconds. It can remain unchanged while the shaft is still.
+
+\topic{Calibrate at the wheel}
+\begin{enumerate}
+\item Mark a point on the M1 wheel and a matching reference on the chassis. Define forward as the rotation that would propel the robot forward. Record the initial M1 count. Turn the wheel one full revolution forward and wait for the next report.
+\item Turn it one revolution backward to the mark. Check whether the count returns close to its starting value. Repeat on M2. Watch for changes on unrelated channels.
+\end{enumerate}
+\begingroup\small\setlength{\tabcolsep}{2pt}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllll@{}}
+\hline
+\textbf{Wheel} & \textbf{Start $C_0$} & \textbf{Forward $C_1$} & \textbf{Return $C_2$} & \textbf{Residual $C_2-C_0$}\\\hline
+M1 &&&&\\
+M2 &&&&\\\hline
+\end{tabular*}\endgroup
+
+Use $N_w=|C_1-C_0|$ counts per wheel revolution. A gearbox between the encoder and wheel changes the counts per wheel turn. Compare your result with the startup resolution before using that printed value for wheel calculations.
+
+\topic{Convert counts to a mechanical quantity}
+For a signed count change $\Delta C$ over a measured interval $\Delta t$ in seconds,
+\[
+ \Delta\theta=360^\circ\frac{\Delta C}{N_w}
+ \qquad \overline{n}=\frac{60\,\Delta C}{N_w\,\Delta t}\quad{\rm rpm}.
+\]
+For example, 300 counts in 0.50 s with 1200 counts per wheel turn gives $90^\circ$ and 30 rpm. Use your M1 calibration to predict the signed count change for a forward quarter-turn. Test it and explain one source of discrepancy.
+\answer
+\newpage
+\subsection{Task 5: Drive the DC Motors with PWM}
+\machinebox{\onmega}{Supervised motor test on a stand}
+\textbf{Automatic motion on M1 and M2.} Read the sketch before uploading. Secure both wheels clear of the bench, clear loose leads and keep hands away. Identify the motor power disconnect. If the bench is unprepared, complete the code trace only.
+
+\topic{Trace the driver commands}
+Open \code{test_dc_motor_pwm}. The Mega sends a pulse-width modulated (PWM) enable signal to the driver. The driver switches power from the motor supply to the motor. Find these constants and the function \code{setMotorPWM()}.
+\begin{lstlisting}
+const uint32_t STATE_DURATION_MS = 2000;
+const int16_t TEST_PWM_FORWARD = 64;
+const int16_t TEST_PWM_REVERSE = -64;
+\end{lstlisting}
+The function clips the signed command to $[-255,255]$ and applies the configured direction inversion. The resulting sign selects the direction inputs. The magnitude sets the fraction of each PWM period for which enable is high.
+
+\begingroup\small\setlength{\tabcolsep}{2pt}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llll@{}}
+\hline
+\textbf{After inversion} & \textbf{IN1 (D8)} & \textbf{IN2 (D43)} & \textbf{M1 enable (D6)}\\\hline
+$+64$ & HIGH & LOW & $64/255\approx25.1\%$\\
+$0$ & LOW & LOW & $0\%$\\
+$-64$ & LOW & HIGH & $64/255\approx25.1\%$\\\hline
+\end{tabular*}\endgroup
+
+\topic{Observe one complete cycle}
+Upload with motor power off. The sketch runs without a start command. Setup initially writes zero despite the forward state label. The first nonzero command can therefore be reverse. With the instructor present, apply motor power and use the printed state transitions to identify a full repeating cycle. Disconnect motor power immediately if motion is unexpected.
+
+\begingroup\small\setlength{\tabcolsep}{2pt}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llll@{}}
+\hline
+\textbf{State (2 s each)} & \textbf{M1 count trend} & \textbf{M2 count trend} & \textbf{Wheel motion}\\\hline
+Forward &&&\\
+Brake &&&\\
+Reverse &&&\\
+Brake &&&\\\hline
+\end{tabular*}\endgroup
+
+The sketch labels zero output BRAKE. Does the wheel stop immediately? Consider inertia and driver behavior. Explain why equal duty cycles can produce different wheel speeds under different loads.
+\answer
+\textbf{Finish.} Disconnect motor power, wait for motion to stop and restore \code{firmware/arduino/arduino.ino}. Leave motor power off.
+
+
