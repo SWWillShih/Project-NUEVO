@@ -1,7 +1,11 @@
 
 \subsection{Task 2: Read a Button and Control an LED}
 \machinebox{\onlaptop\ \onmega}{Serial Monitor and front panel}
-Upload \code{test_user_io}. Wait for the startup light sequence to finish. Send \code{h} for help. Send \code{r0} to establish a known initial condition.
+\textbf{Robot setup begins here.} With power disconnected, have the TA check the assembled robot on its stand. Keep motor power off through Task 4. Connect USB and open \code{test_user_io.ino} in the \code{test_user_io} folder under \code{firmware/tests}.
+
+\textbf{Windows and macOS.} If the sketch's \code{src} link opens as text or is broken, copy the sketch into a separate folder of the same name. Copy the entire \code{firmware/arduino/src} directory beside the copied sketch and check for \code{src/pins.h}. Repeat as needed for later tests.
+
+Upload \code{test_user_io}. Open Serial Monitor at \textbf{115200 baud} with \textbf{Newline}. Wait for the startup light sequence to finish. Send \code{h} for help. Send \code{r0} to establish a known initial condition.
 
 The Mega's internal pull-up holds D38 high when the switch is open. Pressing BTN1 connects the input to ground. The driver interprets a low reading as a press. In \code{loop()}, find the calls below and trace where the program decides to toggle the red LED.
 \begin{lstlisting}
@@ -38,5 +42,6 @@ $N=$ \rule{0.8in}{0.4pt}\quad $V_{\rm A1}=$ \rule{0.8in}{0.4pt} V\quad $V_{\rm r
 
 Both estimates use the same sensor. What independent instrument could you use to check the actual rail voltage?
 \answer
+
 
 

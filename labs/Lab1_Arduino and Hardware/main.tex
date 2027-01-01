@@ -82,10 +82,10 @@
 \newpage
 \section{System Architecture}
 How can you tell whether a wheel actually turned after you sent a motor command?
-Trace two paths on the robot. The Mega sends logic signals to a driver that switches motor power. A shaft encoder returns pulses to the Mega. A command tells you what the controller requested. The pulses tell you what moved.
+Consider two signal paths. The Mega sends logic signals to a driver that switches motor power. A shaft encoder returns pulses to the Mega. A command tells you what the controller requested. The pulses tell you what moved.
 
 \topic{Find the hardware before connecting power}
-Locate the Mega, USB connector, NUEVO carrier board, motor driver, M1 motor and encoder connector. Point out the motor supply disconnect to your partner. Trace the following signals using \code{pins.h} in \code{firmware/arduino/src}. D denotes a digital pin and A denotes an analog channel here.
+In Task 2, locate the Mega, USB connector, NUEVO carrier board, motor driver, M1 motor and encoder connector. Point out the motor supply disconnect to your partner. Trace the following signals using \code{pins.h} in \code{firmware/arduino/src}. D denotes a digital pin and A denotes an analog channel here.
 
 \begingroup\small\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll@{}}
 \hline
@@ -110,15 +110,24 @@ Each test replaces the running program. Keep the motor supply off while changing
 \newpage
 \section{Lab Activities}
 \subsection{Task 1: Configure the Arduino Mega}
-\machinebox{\onlaptop}{Arduino IDE and USB connection}
-Use a computer with Arduino IDE, a USB data cable and the assembled robot. Secure the chassis with wheels clear of the bench. Keep motor power disconnected through the hand rotation test. Use only the existing board wiring. Never connect a motor directly to a Mega pin.
+\machinebox{\onlaptop\ \onmega}{USB connection only}
+\textbf{Before starting, read} \code{Project-NUEVO/firmware/README.md}, especially \emph{Verify and upload}. You need only a laptop, a USB data cable and a standalone Mega 2560. No assembled robot, carrier board or external power supply is required.
 
-\begin{enumerate}
-\item Select \textbf{Arduino AVR Boards} and \textbf{Arduino Mega or Mega 2560}, processor ATmega2560. Select the Mega's USB port.
-\item Under \code{Project-NUEVO/firmware/tests}, start with \code{test_user_io} and open its folder and its matching \code{.ino}. Click \textbf{Verify}, then \textbf{Upload}. Each upload replaces the previous program. Open Serial Monitor at \textbf{115200 baud} with \textbf{Newline}.
-\item Find \code{setup()} and \code{loop()} in each sketch. The first runs once after reset. The second repeats. Predict what will happen if the board resets mid-test.
+\topic{Set up your computer}
+Download \href{https://www.arduino.cc/en/software/}{Arduino IDE} for your operating system. Follow the instructions for your platform.
+\begin{description}[nosep]
+\item[Windows] Run the installer. Connect the Mega by USB. In Device Manager, look under Ports (COM \& LPT) for the new port, such as \code{COM4}.
+\item[macOS] Open the disk image, drag Arduino IDE to Applications and launch it. Connect the Mega by USB and allow the accessory if prompted. Look for a new port such as \code{/dev/cu.usbmodem1101} in Tools $\rightarrow$ Port.
+\end{description}
+
+\topic{Verify and upload on either platform}
+\begin{enumerate}[itemsep=2pt]
+\item In Boards Manager, install \textbf{Arduino AVR Boards} if needed. Select \textbf{Arduino Mega or Mega 2560} and the ATmega2560 processor.
+\item From \code{Project-NUEVO}, open \code{firmware/arduino/arduino.ino}. Keep the adjacent \code{src} folder in place.
+\item Click \textbf{Verify} to compile without writing to the board. Wait for a successful build before continuing.
+\item Select the Mega's port under Tools $\rightarrow$ Port. If unsure, unplug and reconnect the board to identify the port that reappears. Click \textbf{Upload}.
 \end{enumerate}
-\textbf{Windows setup.} If \code{src} opens as a text file, create a separate folder named after the sketch, copy only its \code{.ino} there, then copy the entire \code{firmware/arduino/src} directory beside it. Verify that \code{src/pins.h} exists. Repeat for each test. Leave the original checkout intact.
+\textbf{Task 1 is complete} when the IDE reports a successful upload. No sensor readings or motor tests are required.
 \newpage
 \input{signals}
 \newpage
@@ -133,5 +142,6 @@ Submit one report per team with the following evidence.
 \item Include the motor state table. Explain whether the measured direction agreed with your hand test and why duty cycle alone cannot determine speed. If you completed only the code trace, label the entries as predictions.
 \end{enumerate}
 \end{document}
+
 
 
